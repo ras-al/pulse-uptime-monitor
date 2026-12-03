@@ -1,0 +1,49 @@
+{
+  "name": "pulse",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:frontend": "npm --workspace frontend run dev",
+    "dev:api": "npm --workspace backend run dev",
+    "dev:worker": "npm --workspace backend run worker",
+    "build": "npm --workspace backend run build && npm --workspace frontend run build",
+    "build:frontend": "npm --workspace frontend run build",
+    "build:backend": "npm --workspace backend run build",
+    "db:migrate": "npm --workspace backend run db:migrate",
+    "typecheck": "npm --workspace backend run typecheck && npm --workspace frontend run typecheck",
+    "lint": "npm --workspace backend run lint && npm --workspace frontend run lint",
+    "test": "npm --workspace backend run test"
+  },
+  "dependencies": {
+    "groq-sdk": "^1.6.0",
+    "ipaddr.js": "^2.5.0",
+    "lucide-react": "^1.86.0",
+    "next": "16.5.0",
+    "node-cron": "^4.6.0",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.11.3",
+    "swr": "^2.5.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "esbuild": "^0.28.2",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

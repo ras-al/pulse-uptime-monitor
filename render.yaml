@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: pulse-api
+    runtime: node
+    plan: starter
+    rootDir: backend
+    buildCommand: npm ci && npm run api:build
+    startCommand: npm run db:migrate && npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: LOG_LEVEL
+        value: info
+
+  - type: worker
+    name: pulse-monitoring-worker
+    runtime: node
+    plan: starter
+    rootDir: backend
+    buildCommand: npm ci && npm run worker:build
+    startCommand: npm run db:migrate && npm run worker:start
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: LOG_LEVEL
+        value: info

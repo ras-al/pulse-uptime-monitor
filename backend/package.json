@@ -1,0 +1,35 @@
+{
+  "name": "@pulse/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/api/server.ts",
+    "start": "node dist/api.cjs",
+    "api:build": "esbuild src/api/server.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/api.cjs --alias:@=./src",
+    "worker": "tsx src/worker/index.ts",
+    "worker:build": "esbuild src/worker/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/worker.cjs --alias:@=./src",
+    "worker:start": "node dist/worker.cjs",
+    "build": "npm run api:build && npm run worker:build",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src scripts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "groq-sdk": "^1.6.0",
+    "ipaddr.js": "^2.5.0",
+    "node-cron": "^4.6.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
+

@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  --font-plex-sans: "IBM Plex Sans";
+  --font-plex-mono: "IBM Plex Mono";
+
+  --bg-canvas: #f7f7f4;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f0f0eb;
+  --bg-hover: #eaeae3;
+
+  --text-primary: #202421;
+  --text-secondary: #565c57;
+  --text-muted: #767c77;
+
+  --border: #e2e3dc;
+  --border-strong: #c9cbc2;
+
+  --accent: #202421;
+  --accent-hover: #333834;
+  --accent-fg: #ffffff;
+
+  --status-up: #1f6e43;
+  --status-up-bg: #ecf5ef;
+  --status-up-border: #c3dec9;
+
+  --status-slow: #9a5b13;
+  --status-slow-bg: #fbf3e6;
+  --status-slow-border: #e8d1aa;
+
+  --status-down: #a82d2d;
+  --status-down-bg: #fceeee;
+  --status-down-border: #e7c1c1;
+
+  --status-neutral: #5e645f;
+  --status-neutral-bg: #efefe9;
+  --status-neutral-border: #d5d6ce;
+
+  --focus-ring: #202421;
+}
+
+html[data-theme="dark"] {
+  --bg-canvas: #131614;
+  --bg-surface: #1a1e1b;
+  --bg-subtle: #222723;
+  --bg-hover: #2a302b;
+
+  --text-primary: #eceeeb;
+  --text-secondary: #adb4ae;
+  --text-muted: #7e8680;
+
+  --border: #2c322d;
+  --border-strong: #3e4640;
+
+  --accent: #eceeeb;
+  --accent-hover: #d7dbd6;
+  --accent-fg: #131614;
+
+  --status-up: #59b87d;
+  --status-up-bg: #17281e;
+  --status-up-border: #254733;
+
+  --status-slow: #e0a143;
+  --status-slow-bg: #2a2214;
+  --status-slow-border: #4d3b1d;
+
+  --status-down: #e06c6c;
+  --status-down-bg: #2c1919;
+  --status-down-border: #522929;
+
+  --status-neutral: #9ca39d;
+  --status-neutral-bg: #222723;
+  --status-neutral-border: #363d38;
+
+  --focus-ring: #eceeeb;
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
