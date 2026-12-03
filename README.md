@@ -2,9 +2,20 @@
 
 PULSE checks your websites every minute and tells you, in simple words, whether each one is **UP**, **SLOW**, or **DOWN**, and *why*.
 
-![PULSE demo: add a website, get an AI explanation for an expired SSL certificate, view the response-time chart, remove the website](docs/demo.gif)
+## Demo
 
-> The demo above is also available as a smaller video: [`docs/demo.mp4`](docs/demo.mp4).
+![PULSE demo: add a website, see it go DOWN with a self-signed SSL certificate, read the AI explanation, open the response-time chart, remove the website](docs/demo.gif)
+
+**What the demo shows (about 1 minute):**
+
+1. The **Overview** dashboard: KPI cards, websites that need attention, and the monitored websites table.
+2. **Add website**: `self-signed.badssl.com` is added and shows as *Pending*.
+3. The background worker checks it. After a **Refresh** it is **DOWN** with the reason *"SSL certificate is self-signed"*. The wait for the first check is cut from the video.
+4. **Explain why** opens the AI explanation: a summary in simple words, the likely cause, evidence, next steps, and the verified facts from the database.
+5. The **website details** page: KPI cards and the response-time chart, where the failed check appears as a red dot with a tooltip.
+6. **Remove**: the monitor is deleted after confirmation.
+
+> Prefer a video? The same demo is available as [`docs/demo.mp4`](docs/demo.mp4) (1.8 MB). The GIF is 4.8 MB.
 
 ---
 
@@ -12,8 +23,8 @@ PULSE checks your websites every minute and tells you, in simple words, whether 
 
 | # | Requirement | Where it is |
 |---|---|---|
-| 1 | **Add and remove websites** to monitor | **Add Website** button (Overview / Monitors), trash icon on each row, or **Delete** on the details page. Pause/resume is also supported. |
-| 2 | **Dashboard** with each site's status (UP / SLOW / DOWN), uptime %, and a response-time chart | Overview page (status, uptime %, 24h history bars) and each website's details page (response-time chart for 1h / 24h / 7d). |
+| 1 | **Add and remove websites** to monitor | **Add website** button (Overview / Monitors), trash icon on each row, or the trash button on the details page. Pause/resume is also supported. |
+| 2 | **Dashboard** with each site's status (UP / SLOW / DOWN), uptime %, and a response-time chart | Overview page (KPI cards, status, uptime %, 24h history bars) and each website's details page (response-time chart for 1h / 24h / 7d). |
 | 3 | **AI explains the cause** in simple words (e.g. *"SSL certificate expired"*) | **Explain why** / **Why?** buttons open a panel that starts with an *In simple words* summary, then the likely cause and what to do next. |
 | 4 | **README**: how to run, how checks work, how the AI works | This file: [How to run](#how-to-run-locally), [How checks work](#how-monitoring-checks-work), [How the AI explanation works](#how-the-ai-explanation-works). |
 
@@ -22,17 +33,17 @@ PULSE checks your websites every minute and tells you, in simple words, whether 
 ## Screenshots
 
 ### Overview: is everything OK?
-A red/amber banner lists every website that needs attention with a one-line reason. The legend explains what each status means.
+Four KPI cards summarise the last 24 hours (overall uptime, websites by status, failed and slow checks per hour). **Needs attention** lists every website that is DOWN or SLOW with a one-line reason, and the footer of the table explains what each status means.
 
 ![Overview dashboard](docs/screenshots/01-overview.png)
 
-### AI explanation: "SSL certificate expired"
-Click **Explain why** on any problem. The summary is written for non-technical readers; the facts at the bottom come straight from the database, not from the AI.
+### AI explanation
+Click **Explain why** on any problem. The panel starts with an *In simple words* summary, then the likely cause, the evidence and what to do next. The facts at the bottom come straight from the database, not from the AI. A badge shows whether Groq (**AI · model**) or the built-in rules wrote the answer.
 
 ![AI explanation panel](docs/screenshots/02-ai-explanation.png)
 
 ### Website details and response-time chart
-The dashed amber line is the SLOW threshold (2 s). Red dots at 0 ms mark failed checks. Every individual check is listed below the chart.
+KPI cards show the latest response time, 24-hour uptime, last check and uptime for every window. On the chart, the dashed amber line is the SLOW threshold (2 s) and red dots at 0 ms mark failed checks. Every individual check and incident is listed below the chart.
 
 ![Monitor details with response-time chart](docs/screenshots/03-monitor-details.png)
 
@@ -84,7 +95,8 @@ Three processes, one database:
 ```text
 ├── frontend/               # Next.js App Router dashboard UI (deploys to Vercel)
 │   ├── src/app/            # Overview, Monitors, Website details, Incidents, Settings pages
-│   ├── src/components/     # Table, chart, modals, explanation drawer, layout shell
+│   │   └── globals.css     # Design tokens (light + dark) and shared component classes
+│   ├── src/components/     # Layout shell, page header, KPI cards, table, chart, modals, explanation drawer
 │   └── src/lib/            # Types, formatting (incl. plain-language reasons), API client
 ├── backend/                # Standalone Node.js backend (deploys to Render)
 │   ├── db/migrations/      # Raw SQL schema
@@ -96,10 +108,20 @@ Three processes, one database:
 │           ├── monitoring/ # probe.ts (HTTP check), classify.ts (UP/SLOW/DOWN), ssrf.ts, url.ts
 │           ├── ai/         # explain.ts (Groq), rules.ts (fallback), facts.ts (verified facts)
 │           └── db/         # pg pool + one repository file per table
-├── docs/                   # Screenshots and demo GIF used in this README
+├── docs/                   # demo.gif / demo.mp4 and screenshots used in this README
 ├── package.json            # Workspace root scripts
-└── render.yaml             # Render blueprint (API web service + worker)
+├── render.yaml             # Render blueprint (API web service + worker)
+└── THIRD_PARTY_NOTICES.md  # License for the adapted dashboard template
 ```
+
+### UI design
+
+The dashboard layout is adapted from the [Capitalio dashboard template](https://ui.watermelon.sh/dashboard/capitalio-dashboard) by Watermelon UI (MIT, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)): a sidebar with a lifted active item, an inset content frame, KPI cards with dark icon tiles and small charts, tinted status tags, and tables with a rounded header bar. It is rebuilt with plain Tailwind classes and CSS variables (no shadcn/ui dependency) and adjusted for monitoring:
+
+- **IBM Plex Sans / Mono** for text and technical values.
+- **Status colors are reserved** for UP / SLOW / DOWN and always come with a text label, so status never depends on color alone.
+- **No decorative gradients**: the template's gradient fills and conic icon badges are replaced with solid fills.
+- **Light and dark themes** come from one set of tokens in `globals.css` (toggle in the sidebar footer).
 
 ---
 
@@ -140,7 +162,7 @@ npm run dev:worker    # checks websites in the background
 npm run dev:frontend  # dashboard     -> http://localhost:3000
 ```
 
-Open http://localhost:3000 and click **Add Website**. The sidebar shows **Worker online** when the worker is running.
+Open http://localhost:3000 and click **Add website**. The sidebar footer shows **Worker online** when the worker is running.
 
 **Good URLs to try:**
 
@@ -169,7 +191,7 @@ npm run build
 
 - The worker wakes up **every 10 seconds** (`node-cron`) and picks up every website whose next check is due.
 - Each website is checked **every 60 seconds** by default (configurable in **Settings**, 30 s to 1 h).
-- **Check Now** on a website's page makes it due immediately, so it is checked within about 10 seconds.
+- **Check now** on a website's page makes it due immediately, so it is checked within about 10 seconds.
 - Up to **8 websites are checked in parallel**. A database "lease" ensures only one worker runs checks even if you start two.
 
 ### What one check does
@@ -262,8 +284,8 @@ When you click **Explain why**, the frontend calls `POST /api/websites/:id/expla
 | Problem | Fix |
 |---|---|
 | First request after a while fails, then works | Neon "scales to zero" and takes a few seconds to wake. The backend retries connection errors automatically, and the dashboard refreshes itself every 15 s. |
-| Sidebar says **Worker offline** | Start `npm run dev:worker`. Without it no checks run. |
-| Sidebar says **AI: rules** | No `GROQ_API_KEY` in `backend/.env`. Explanations still work, using the rule engine. Add a key and restart the API for LLM explanations. |
+| Sidebar footer says **Worker offline** | Start `npm run dev:worker`. Without it no checks run. |
+| Sidebar footer says **AI rules** | No `GROQ_API_KEY` in `backend/.env`. Explanations still work, using the rule engine. Add a key and restart the API for LLM explanations. |
 | A normal site (e.g. github.com) is rejected as "non-public address" | Fixed: networks with DNS64/NAT64 return `64:ff9b::…` addresses, which PULSE now validates by the IPv4 address inside. |
 
 ---
@@ -281,7 +303,7 @@ When you click **Explain why**, the frontend calls `POST /api/websites/:id/expla
 ## AI tools used
 
 - **Antigravity**: AI coding assistant used during development for architecture planning, the frontend/backend split, repository logic, SSRF/prober tests, and verification.
-- **Claude Code**: used for UI usability improvements (plain-language reasons, attention banner, status legend, chart fixes), the NAT64 and connection-timeout fixes in the prober, and this README with screenshots and demo.
+- **Claude Code**: used for UI usability improvements (plain-language reasons, attention banner, status legend, chart fixes), the NAT64 and connection-timeout fixes in the prober, restyling the dashboard after the Capitalio template, and this README with screenshots and the demo recording (scripted with Playwright, edited with ffmpeg).
 - **Groq API (`groq-sdk`)**: used *at runtime* to write the plain-English explanations.
 
 ---
@@ -299,5 +321,5 @@ When you click **Explain why**, the frontend calls `POST /api/websites/:id/expla
 ## Deployment
 
 - **Neon**: create a PostgreSQL database and use its URL as `DATABASE_URL`.
-- **Render (`backend/`)**: `render.yaml` deploys `pulse-api` (web service) and `pulse-monitoring-worker` (background worker).
+- **Render (`backend/`)**: `render.yaml` deploys `pulse-api` (web service) and `pulse-monitoring-worker` (background worker). Both build from the repository root with npm workspaces (`npm ci --include=dev`, then the backend's `api:build` or `worker:build` plus `migrate:build`), and both run the bundled migrations (`migrate:start`) before starting, so the schema is always up to date. Set `DATABASE_URL` on both services, plus `CORS_ORIGIN` and optionally `GROQ_API_KEY` on the API.
 - **Vercel (`frontend/`)**: set Root Directory to `frontend` and `NEXT_PUBLIC_API_URL` to the `pulse-api` URL; add the Vercel URL to `CORS_ORIGIN` on the API.

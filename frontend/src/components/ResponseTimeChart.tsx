@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CartesianGrid,
   ComposedChart,
   Line,
   ReferenceLine,
@@ -57,7 +56,7 @@ function CustomTooltip({
   const pt = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs shadow-md">
+    <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-3 text-xs shadow-sm">
       <p className="font-mono text-[11px] text-[var(--text-secondary)]">
         {formatExactTimestamp(pt.t)}
       </p>
@@ -117,11 +116,11 @@ export function ResponseTimeChart({
   const showDots = range === "1h" || pointsWithData <= 60;
 
   return (
-    <section className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] p-4 sm:p-5">
+    <section className="pulse-card p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Response Time</h2>
-          <p className="text-xs text-[var(--text-secondary)]">
+          <h2 className="text-lg font-medium leading-6 text-[var(--text-primary)]">Response time</h2>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             {CHART_RANGE_LABELS[range]}
             {data && data.bucketSeconds > 0
               ? ` · ${Math.round(data.bucketSeconds / 60)}m averages`
@@ -132,7 +131,7 @@ export function ResponseTimeChart({
         <div
           role="group"
           aria-label="Chart time range"
-          className="inline-flex rounded-md border border-[var(--border)] bg-[var(--bg-canvas)] p-0.5 self-start"
+          className="inline-flex self-start rounded-lg bg-[var(--bg-subtle)] p-1"
         >
           {RANGES.map((r) => {
             const active = range === r;
@@ -141,9 +140,10 @@ export function ResponseTimeChart({
                 key={r}
                 type="button"
                 onClick={() => onRangeChange(r)}
-                className={`rounded px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
+                aria-pressed={active}
+                className={`rounded-md px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
                   active
-                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                    ? "nav-item-active"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -154,7 +154,7 @@ export function ResponseTimeChart({
         </div>
       </div>
 
-      <div className="mt-4 h-64 w-full">
+      <div className="dot-grid mt-4 h-72 w-full overflow-hidden rounded-md">
         {loading && !data ? (
           <div className="h-full w-full rounded bg-[var(--bg-subtle)]" />
         ) : !hasAnyData ? (
@@ -164,7 +164,6 @@ export function ResponseTimeChart({
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={points} margin={{ top: 10, right: 12, left: -10, bottom: 4 }}>
-              <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="t"
                 tickFormatter={(v) => formatAxisTick(String(v), range)}
@@ -182,7 +181,7 @@ export function ResponseTimeChart({
                 axisLine={false}
                 tickLine={false}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<CustomTooltip />} cursor={{ stroke: "var(--border-strong)", strokeDasharray: "3 3" }} />
               {data && data.slowThresholdMs <= yMax && (
                 <ReferenceLine
                   y={data.slowThresholdMs}
@@ -195,10 +194,10 @@ export function ResponseTimeChart({
                 type="monotone"
                 dataKey="avgMs"
                 name="Response time (ms)"
-                stroke="var(--text-primary)"
-                strokeWidth={1.75}
-                dot={showDots ? { r: 2.5, fill: "var(--text-primary)", strokeWidth: 0 } : false}
-                activeDot={{ r: 4, fill: "var(--text-primary)" }}
+                stroke="var(--chart-1)"
+                strokeWidth={2}
+                dot={showDots ? { r: 2.5, fill: "var(--chart-1)", strokeWidth: 0 } : false}
+                activeDot={{ r: 4, fill: "var(--chart-1)", stroke: "var(--bg-surface)", strokeWidth: 2 }}
                 connectNulls={false}
                 isAnimationActive={false}
               />
@@ -213,9 +212,9 @@ export function ResponseTimeChart({
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-2.5 text-xs text-[var(--text-secondary)]">
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-4 text-sm text-[var(--text-secondary)]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-3.5 bg-[var(--text-primary)]" aria-hidden="true" />
+          <span className="size-3 rounded-[3px] bg-[var(--chart-1)]" aria-hidden="true" />
           Response time (ms)
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -226,7 +225,7 @@ export function ResponseTimeChart({
           Slow threshold ({data?.slowThresholdMs ?? 2000} ms)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[var(--status-down)]" aria-hidden="true" />
+          <span className="size-3 rounded-full bg-[var(--status-down)]" aria-hidden="true" />
           Failed check (shown at 0 ms)
         </span>
       </div>

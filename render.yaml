@@ -2,10 +2,9 @@ services:
   - type: web
     name: pulse-api
     runtime: node
-    plan: starter
-    rootDir: backend
-    buildCommand: npm ci && npm run api:build
-    startCommand: npm run db:migrate && npm run start
+    plan: free
+    buildCommand: npm ci --include=dev && npm --workspace backend run api:build && npm --workspace backend run migrate:build
+    startCommand: npm --workspace backend run migrate:start && npm --workspace backend run start
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
@@ -16,16 +15,18 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-20b
+      - key: CRON_SECRET
+        sync: false
       - key: LOG_LEVEL
         value: info
 
-  - type: worker
-    name: pulse-monitoring-worker
+  - type: cron
+    name: pulse-monitoring-cron
     runtime: node
     plan: starter
-    rootDir: backend
-    buildCommand: npm ci && npm run worker:build
-    startCommand: npm run db:migrate && npm run worker:start
+    schedule: "* * * * *"
+    buildCommand: npm ci --include=dev && npm --workspace backend run worker:once:build && npm --workspace backend run migrate:build
+    startCommand: npm --workspace backend run migrate:start && npm --workspace backend run worker:once:start
     envVars:
       - key: DATABASE_URL
         sync: false

@@ -37,6 +37,8 @@ interface WebsitesTableProps {
   onChanged: () => void;
   onExplain: (website: WebsiteListItem) => void;
   onAddClick: () => void;
+  /** Rendered inside a card that already provides the frame. */
+  embedded?: boolean;
 }
 
 const STATUS_FILTERS: Array<{ value: "ALL" | DisplayStatus; label: string }> = [
@@ -55,6 +57,7 @@ export function WebsitesTable({
   onChanged,
   onExplain,
   onAddClick,
+  embedded = false,
 }: WebsitesTableProps) {
   const { notify } = useToast();
   const [search, setSearch] = useState("");
@@ -145,7 +148,9 @@ export function WebsitesTable({
 
   if (!loading && websites.length === 0) {
     return (
-      <div className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-6 py-12 text-center">
+      <div
+        className={`px-6 py-12 text-center ${embedded ? "rounded-lg border border-dashed border-[var(--border)]" : "pulse-card"}`}
+      >
         <p className="text-sm font-medium text-[var(--text-primary)]">No websites monitored yet</p>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           Add a website and PULSE will check it every minute, track its uptime and response time,
@@ -159,7 +164,7 @@ export function WebsitesTable({
           onClick={onAddClick}
           className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
         >
-          Add Website
+          Add website
         </button>
       </div>
     );
@@ -180,11 +185,15 @@ export function WebsitesTable({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by name or URL..."
             aria-label="Search websites"
-            className="w-full rounded-md border border-[var(--border)] bg-[var(--bg-surface)] py-1.5 pl-8 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
+            className="h-9 w-full rounded-md border border-[var(--border)] bg-[var(--bg-surface)] pl-8 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          role="group"
+          aria-label="Filter by status"
+          className="flex flex-wrap items-center gap-0.5 self-start rounded-lg bg-[var(--bg-subtle)] p-1 sm:self-auto"
+        >
           {STATUS_FILTERS.map((f) => {
             const active = statusFilter === f.value;
             return (
@@ -192,10 +201,11 @@ export function WebsitesTable({
                 key={f.value}
                 type="button"
                 onClick={() => setStatusFilter(f.value)}
-                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                aria-pressed={active}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                    : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    ? "nav-item-active"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {f.label}
@@ -206,11 +216,11 @@ export function WebsitesTable({
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-surface)]">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+      <div className={embedded ? "" : "pulse-card p-2 sm:p-3"}>
+        <div className="custom-scrollbar-x">
+          <table className="pulse-table text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <tr>
                 <th className="py-2.5 pl-4 pr-3">
                   <button
                     type="button"
@@ -257,7 +267,7 @@ export function WebsitesTable({
                 <th className="py-2.5 pl-3 pr-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
+            <tbody>
               {loading && websites.length === 0 ? (
                 Array.from({ length: 4 }).map((_, i) => (
                   <tr key={i}>
@@ -279,7 +289,7 @@ export function WebsitesTable({
                   return (
                     <tr
                       key={site.id}
-                      className="hover:bg-[var(--bg-canvas)] transition-colors"
+                      className="hover:bg-[var(--bg-subtle)] transition-colors"
                     >
                       <td className="py-3 pl-4 pr-3">
                         <div className="flex flex-col gap-1.5">

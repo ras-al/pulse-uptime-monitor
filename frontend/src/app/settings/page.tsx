@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import useSWR from "swr";
+import { PageHeader } from "@/components/PageHeader";
 import { ApiClientError, apiFetch, swrFetcher } from "@/lib/api-client";
 import { formatExactTimestamp, formatRelativeTime } from "@/lib/format";
 import type { Settings, SystemStatus } from "@/lib/types";
@@ -105,14 +106,14 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="border-b border-[var(--border)] pb-5">
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-          Settings
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Configure global probe intervals, latency thresholds, retry behavior, and data retention.
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        meta={[
+          <span key="d" className="text-[var(--text-muted)]">
+            Check interval, latency threshold, retries and data retention
+          </span>,
+        ]}
+      />
 
       {error && (
         <div
@@ -126,10 +127,10 @@ export default function SettingsPage() {
       {/* Monitoring Thresholds Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)]"
+        className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom"
       >
         <div className="border-b border-[var(--border)] px-5 py-4">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          <h2 className="text-lg font-medium leading-6 text-[var(--text-primary)]">
             Monitoring Thresholds
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
@@ -173,7 +174,7 @@ export default function SettingsPage() {
               onChange={(e) =>
                 setDraft((d) => ({ ...d, checkIntervalSeconds: e.target.value }))
               }
-              className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
             />
           </div>
 
@@ -202,7 +203,7 @@ export default function SettingsPage() {
               disabled={isLoading || saving}
               value={values.slowThresholdMs}
               onChange={(e) => setDraft((d) => ({ ...d, slowThresholdMs: e.target.value }))}
-              className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
             />
           </div>
 
@@ -231,7 +232,7 @@ export default function SettingsPage() {
               disabled={isLoading || saving}
               value={values.requestTimeoutMs}
               onChange={(e) => setDraft((d) => ({ ...d, requestTimeoutMs: e.target.value }))}
-              className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
             />
           </div>
 
@@ -260,7 +261,7 @@ export default function SettingsPage() {
               disabled={isLoading || saving}
               value={values.failureRetries}
               onChange={(e) => setDraft((d) => ({ ...d, failureRetries: e.target.value }))}
-              className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
             />
           </div>
 
@@ -289,7 +290,7 @@ export default function SettingsPage() {
               disabled={isLoading || saving}
               value={values.retentionDays}
               onChange={(e) => setDraft((d) => ({ ...d, retentionDays: e.target.value }))}
-              className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3 py-1.5 font-mono text-sm text-[var(--text-primary)]"
             />
           </div>
         </div>
@@ -315,9 +316,9 @@ export default function SettingsPage() {
       </form>
 
       {/* System Runtime Status */}
-      <section className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)]">
+      <section className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom">
         <div className="border-b border-[var(--border)] px-5 py-4">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          <h2 className="text-lg font-medium leading-6 text-[var(--text-primary)]">
             Runtime Diagnostics
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">

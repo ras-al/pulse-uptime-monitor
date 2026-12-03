@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { swrFetcher } from "@/lib/api-client";
 import { formatRelativeTime } from "@/lib/format";
+import { tagStyle } from "@/lib/ui";
 import type { SystemStatus } from "@/lib/types";
 
 interface NavItem {
@@ -67,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--bg-canvas)]">
-          <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          <main className="mx-auto w-full max-w-[1400px] px-4 py-5 md:px-8 md:py-6">{children}</main>
         </div>
       }
     >
@@ -126,141 +127,176 @@ function AppShellInner({ children }: { children: ReactNode }) {
           : "Checking worker";
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[var(--bg-surface)] border-r border-[var(--border)]">
-      <div>
-        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 h-14">
-          <Link href="/" onClick={() => setDrawerPath(null)} className="flex items-center gap-2.5">
-            <span
-              className="flex h-6 w-6 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--bg-subtle)]"
-              aria-hidden="true"
-            >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <path
-                  d="M1.5 7.5H4L5.5 3.5L8 10.5L9.75 6H12.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span className="font-mono text-sm font-semibold tracking-wider text-[var(--text-primary)]">
-              PULSE
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setDrawerPath(null)}
-            aria-label="Close navigation menu"
-            className="rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] lg:hidden"
+    <div className="flex h-full flex-col bg-[var(--bg-sidebar)]">
+      {/* Brand */}
+      <div className="flex items-center justify-between gap-2 px-4 pt-6 pb-6">
+        <Link
+          href="/"
+          onClick={() => setDrawerPath(null)}
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-lg"
+        >
+          <span
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
+            aria-hidden="true"
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+            <svg width="22" height="22" viewBox="0 0 14 14" fill="none">
+              <path
+                d="M1.5 7.5H4L5.5 3.5L8 10.5L9.75 6H12.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          <span className="truncate text-lg font-medium text-[var(--text-primary)]">Pulse</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setDrawerPath(null)}
+          aria-label="Close navigation menu"
+          className="rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:hidden"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
 
-        <nav aria-label="Primary navigation" className="p-2.5 space-y-0.5">
+      {/* Navigation */}
+      <nav aria-label="Primary navigation" className="no-scrollbar flex-1 overflow-y-auto px-4 pb-4">
+        <p className="px-2 py-3 text-sm tracking-tight text-[var(--text-muted)]">Monitoring</p>
+        <ul className="space-y-2">
           {NAV_ITEMS.map((item) => {
             const active = item.match(pathname);
             const Icon = item.icon;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setDrawerPath(null)}
-                className={`flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-                  {item.label}
-                </span>
-                {item.href === "/incidents" && ongoingCount > 0 && (
-                  <span className="rounded bg-[var(--status-down-bg)] border border-[var(--status-down-border)] px-1.5 py-0.2 font-mono text-[11px] font-medium text-[var(--status-down)] tabular-nums">
-                    {ongoingCount}
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setDrawerPath(null)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-[15px] leading-5 transition-colors ${
+                    active
+                      ? "nav-item-active font-medium"
+                      : "text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                    <span className="truncate">{item.label}</span>
                   </span>
-                )}
-              </Link>
+                  {item.href === "/incidents" && ongoingCount > 0 && (
+                    <span
+                      className="pulse-tag rounded-full! px-2! py-0! font-mono tabular-nums"
+                      style={tagStyle("var(--status-down)")}
+                      aria-label={`${ongoingCount} ongoing`}
+                    >
+                      {ongoingCount}
+                    </span>
+                  )}
+                </Link>
+              </li>
             );
           })}
-        </nav>
-      </div>
+        </ul>
+      </nav>
 
-      <div className="border-t border-[var(--border)] p-3.5 space-y-3">
-        <div className="space-y-1.5 text-xs">
-          <div className="flex items-center justify-between text-[var(--text-secondary)]">
-            <span className="flex items-center gap-2">
-              <span className={`h-2 w-2 rounded-full ${workerDot}`} aria-hidden="true" />
-              <span>{workerLabel}</span>
+      {/* System status (template's user block) */}
+      <div className="space-y-3 px-4 pt-0 pb-5">
+        <div className="border-t border-[var(--border)]" />
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="icon-tile relative size-10" aria-hidden="true">
+            <Activity className="h-5 w-5" strokeWidth={1.75} />
+            <span
+              className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--bg-sidebar)] ${workerDot}`}
+            />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="truncate text-sm leading-none font-medium text-[var(--text-primary)]">
+              {workerLabel}
             </span>
-            {system?.worker.lastHeartbeatAt && (
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                {formatRelativeTime(system.worker.lastHeartbeatAt)}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between text-[var(--text-muted)] font-mono text-[11px]">
-            <span>DB: {system ? (system.database === "ok" ? "connected" : "error") : "…"}</span>
-            <span title={system?.ai.provider === "groq" ? `AI explanations via Groq (${system.ai.model})` : "No GROQ_API_KEY set: explanations use built-in rules"}>
-              AI: {system ? (system.ai.provider === "groq" ? "on" : "rules") : "…"}
+            <span className="truncate font-mono text-[11px] leading-none text-[var(--text-muted)]">
+              {system?.worker.lastHeartbeatAt
+                ? `beat ${formatRelativeTime(system.worker.lastHeartbeatAt)}`
+                : "no heartbeat"}
             </span>
           </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            title={dark ? "Switch to light mode" : "Switch to dark mode"}
+            className="rounded-md p-2 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          >
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
         </div>
-
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="flex w-full items-center justify-between rounded-md border border-[var(--border)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-        >
-          <span>{dark ? "Switch to light mode" : "Switch to dark mode"}</span>
-          {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-        </button>
+        <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
+          <span>DB {system ? (system.database === "ok" ? "connected" : "error") : "…"}</span>
+          <span
+            title={
+              system?.ai.provider === "groq"
+                ? `AI explanations via Groq (${system.ai.model})`
+                : "No GROQ_API_KEY set: explanations use built-in rules"
+            }
+          >
+            AI {system ? (system.ai.provider === "groq" ? "Groq" : "rules") : "…"}
+          </span>
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-sidebar)] lg:h-svh lg:flex-row lg:overflow-hidden">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--bg-surface)] px-4 lg:hidden">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="font-mono text-sm font-semibold tracking-wider text-[var(--text-primary)]">
-            PULSE
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--bg-sidebar)] px-4 lg:hidden">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span
+            className="flex size-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)]"
+            aria-hidden="true"
+          >
+            <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+              <path
+                d="M1.5 7.5H4L5.5 3.5L8 10.5L9.75 6H12.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
+          <span className="text-base font-medium text-[var(--text-primary)]">Pulse</span>
         </Link>
         <button
           type="button"
           onClick={() => setDrawerPath(pathname)}
           aria-label="Open navigation menu"
-          className="rounded-md border border-[var(--border)] p-1.5 text-[var(--text-primary)]"
+          className="rounded-md p-1.5 text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-5 w-5" />
         </button>
       </header>
 
       {/* Mobile drawer */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 flex lg:hidden bg-black/35"
+          className="fixed inset-0 z-40 flex bg-black/35 lg:hidden"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setDrawerPath(null);
           }}
         >
-          <div className="w-60 h-full">{sidebarContent}</div>
+          <div className="h-full w-[15.625rem] border-r border-[var(--border)]">{sidebarContent}</div>
         </div>
       )}
 
       {/* Desktop persistent sidebar */}
-      <aside className="hidden lg:block lg:w-56 lg:shrink-0 border-r border-[var(--border)] bg-[var(--bg-surface)]">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
-      </aside>
+      <aside className="hidden p-0.5 lg:block lg:w-[15.625rem] lg:shrink-0">{sidebarContent}</aside>
 
-      {/* Main workspace */}
-      <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+      {/* Main workspace: inset frame, as in the template */}
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col lg:p-0.5 lg:pl-0">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--bg-canvas)] shadow-custom lg:overflow-y-auto lg:rounded-l-xl lg:border lg:border-[var(--border)]">
+          <div className="mx-auto w-full max-w-[1400px] px-4 py-5 md:px-8 md:py-6">{children}</div>
+        </div>
       </main>
     </div>
   );

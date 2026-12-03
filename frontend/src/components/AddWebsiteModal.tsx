@@ -89,7 +89,7 @@ function AddWebsiteDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-website-title"
-        className="w-full max-w-md rounded-md border border-[var(--border)] bg-[var(--bg-surface)] shadow-lg"
+        className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom shadow-lg"
       >
         <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-3.5">
           <h2 id="add-website-title" className="text-base font-semibold text-[var(--text-primary)]">
@@ -133,7 +133,7 @@ function AddWebsiteDialog({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               disabled={submitting}
-              className="mt-1.5 w-full rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
+              className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3 py-2 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
             />
             <p className="mt-1 text-xs text-[var(--text-muted)]">
               Paste any public website address. <span className="font-mono">https://</span> is added if missing.
@@ -159,7 +159,7 @@ function AddWebsiteDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={submitting}
-              className="mt-1.5 w-full rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
+              className="mt-1.5 w-full rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)]"
             />
             {fieldErrors.name && (
               <p className="mt-1 text-xs font-medium text-[var(--status-down)]">{fieldErrors.name}</p>
@@ -171,7 +171,7 @@ function AddWebsiteDialog({
               type="button"
               disabled={submitting}
               onClick={onClose}
-              className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3.5 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
             >
               Cancel
             </button>
@@ -180,7 +180,7 @@ function AddWebsiteDialog({
               disabled={submitting}
               className="rounded-md bg-[var(--accent)] px-4 py-1.5 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-50"
             >
-              {submitting ? "Checking URL..." : "Add Website"}
+              {submitting ? "Checking URL..." : "Add website"}
             </button>
           </div>
         </form>

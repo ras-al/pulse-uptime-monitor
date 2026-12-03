@@ -6,11 +6,14 @@
  * Usage: npm run db:migrate
  */
 import "dotenv/config";
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "pg";
 
-const MIGRATIONS_DIR = path.resolve(process.cwd(), "db/migrations");
+const MIGRATIONS_DIR = existsSync(path.resolve(process.cwd(), "db/migrations"))
+  ? path.resolve(process.cwd(), "db/migrations")
+  : path.resolve(process.cwd(), "backend/db/migrations");
 // Arbitrary constant; serializes concurrent migration runs.
 const LOCK_KEY = 482_190_331;
 

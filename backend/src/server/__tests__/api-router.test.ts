@@ -64,5 +64,27 @@ describe("Backend HTTP API router", () => {
     expect(body.error.code).toBe("INVALID_URL");
     expect(body.error.fields?.url).toBeTruthy();
   });
+
+  it("protects /api/cron/run with CRON_SECRET", async () => {
+    const prev = process.env.CRON_SECRET;
+    try {
+      delete process.env.CRON_SECRET;
+      const unconfigured = await fetch(`${baseUrl}/api/cron/run`, { method: "POST" });
+      expect(unconfigured.status).toBe(503);
+
+      process.env.CRON_SECRET = "test-cron-secret";
+      const missingAuth = await fetch(`${baseUrl}/api/cron/run`, { method: "POST" });
+      expect(missingAuth.status).toBe(401);
+
+      const wrongAuth = await fetch(`${baseUrl}/api/cron/run`, {
+        method: "POST",
+        headers: { authorization: "Bearer wrong-secret" },
+      });
+      expect(wrongAuth.status).toBe(401);
+    } finally {
+      if (prev === undefined) delete process.env.CRON_SECRET;
+      else process.env.CRON_SECRET = prev;
+    }
+  });
 });
 

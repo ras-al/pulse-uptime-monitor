@@ -51,7 +51,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-desc"
-        className="w-full max-w-md rounded-md border border-[var(--border)] bg-[var(--bg-surface)] p-5 shadow-lg"
+        className="w-full max-w-md rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom p-5 shadow-lg"
       >
         <h2
           id="confirm-dialog-title"
@@ -72,7 +72,7 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
+            className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom px-3.5 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
           >
             {cancelLabel}
           </button>

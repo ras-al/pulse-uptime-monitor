@@ -1,16 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import {
+  Activity,
   ArrowLeft,
+  CalendarDays,
+  Clock,
   ExternalLink,
   Pause,
   Play,
   RefreshCw,
   Sparkles,
+  Timer,
   Trash2,
 } from "lucide-react";
 import { ApiClientError, apiFetch, swrFetcher } from "@/lib/api-client";
@@ -35,6 +39,7 @@ import type {
 } from "@/lib/types";
 import { UPTIME_PERIODS } from "@/lib/types";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "./PageHeader";
 import { ExplanationDrawer, ExplanationView } from "./ExplanationDrawer";
 import { ResponseTimeChart } from "./ResponseTimeChart";
 import { StatusBadge } from "./StatusBadge";
@@ -250,7 +255,7 @@ export function MonitorDetailClient({ id }: { id: string }) {
           <ArrowLeft className="h-4 w-4" />
           Back to Monitors
         </Link>
-        <div className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] p-6">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] shadow-custom p-6">
           <h1 className="text-base font-semibold text-[var(--text-primary)]">
             {isNotFound ? "Website monitor not found" : "Unable to load monitor"}
           </h1>
@@ -293,10 +298,10 @@ export function MonitorDetailClient({ id }: { id: string }) {
       </div>
 
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-4 pb-1 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+            <h1 className="text-xl font-semibold leading-tight text-[var(--text-primary)]">
               {site.name}
             </h1>
             <StatusBadge status={status} />
@@ -331,17 +336,17 @@ export function MonitorDetailClient({ id }: { id: string }) {
             type="button"
             disabled={!site.isActive || busyAction !== null}
             onClick={() => void handleCheckNow()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
+            className={SECONDARY_BUTTON}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${busyAction === "check" ? "animate-spin" : ""}`} />
-            Check Now
+            Check now
           </button>
 
           <button
             type="button"
             disabled={busyAction !== null}
             onClick={() => void handleToggleActive(site.isActive)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
+            className={SECONDARY_BUTTON}
           >
             {site.isActive ? (
               <>
@@ -360,10 +365,10 @@ export function MonitorDetailClient({ id }: { id: string }) {
             type="button"
             disabled={explainLoading}
             onClick={() => void handleGenerateExplanation(false)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className={PRIMARY_BUTTON}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            {explainLoading ? "Analyzing..." : "Explain Issue"}
+            {explainLoading ? "Analyzing..." : "Explain issue"}
           </button>
 
           <button
@@ -371,7 +376,7 @@ export function MonitorDetailClient({ id }: { id: string }) {
             disabled={busyAction !== null}
             onClick={() => setDeleteConfirmOpen(true)}
             aria-label="Remove website monitor"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-sm text-[var(--text-secondary)] hover:border-[var(--status-down-border)] hover:bg-[var(--status-down-bg)] hover:text-[var(--status-down)] disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-secondary)] hover:border-[var(--status-down-border)] hover:bg-[var(--status-down-bg)] hover:text-[var(--status-down)] disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -382,7 +387,7 @@ export function MonitorDetailClient({ id }: { id: string }) {
       {site.currentStatus === "DOWN" && site.lastErrorMessage && (
         <div
           role="alert"
-          className="rounded-md border border-[var(--status-down-border)] bg-[var(--status-down-bg)] px-4 py-3 text-sm text-[var(--status-down)]"
+          className="rounded-lg border border-[var(--status-down-border)] bg-[var(--status-down-bg)] px-4 py-3 text-sm text-[var(--status-down)]"
         >
           <span className="font-mono text-xs font-semibold uppercase mr-2">
             {site.lastErrorCode ?? "ERROR"}
@@ -391,51 +396,43 @@ export function MonitorDetailClient({ id }: { id: string }) {
         </div>
       )}
 
-      {/* Key metrics strip */}
-      <section className="grid grid-cols-2 divide-y divide-[var(--border)] rounded-md border border-[var(--border)] bg-[var(--bg-surface)] lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-        <div className="p-4">
-          <p className="text-xs font-medium text-[var(--text-secondary)]">Current Response Time</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[var(--text-primary)]">
-            {formatMs(site.lastResponseTimeMs)}
-          </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
-            {site.lastStatusCode !== null ? `HTTP ${site.lastStatusCode}` : "No HTTP code"}
-          </p>
-        </div>
-
-        <div className="p-4">
-          <p className="text-xs font-medium text-[var(--text-secondary)]">Uptime (24h)</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[var(--text-primary)]">
-            {formatUptime(site.uptime["24h"].uptimePercent)}
-          </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
-            {site.uptime["24h"].totalChecks} completed check(s)
-          </p>
-        </div>
-
-        <div className="p-4">
-          <p className="text-xs font-medium text-[var(--text-secondary)]">Last Checked</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[var(--text-primary)]">
-            {formatRelativeTime(site.lastCheckedAt)}
-          </p>
-          <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] truncate">
-            {formatExactTimestamp(site.lastCheckedAt)}
-          </p>
-        </div>
-
-        <div className="p-4">
-          <p className="text-xs font-medium text-[var(--text-secondary)]">Uptime Windows</p>
-          <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs tabular-nums">
+      {/* Key metrics (template KPI cards) */}
+      <section aria-label="Key metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard
+          title="Response time"
+          icon={<Timer className="size-[18px]" strokeWidth={1.75} />}
+          value={formatMs(site.lastResponseTimeMs)}
+          qualifier={site.lastStatusCode !== null ? `HTTP ${site.lastStatusCode}` : "No HTTP code"}
+        />
+        <MetricCard
+          title="Uptime"
+          icon={<Activity className="size-[18px]" strokeWidth={1.75} />}
+          value={formatUptime(site.uptime["24h"].uptimePercent)}
+          qualifier={`Last 24 hours · ${site.uptime["24h"].totalChecks} checks`}
+        >
+          <UptimeMeter percent={site.uptime["24h"].uptimePercent} />
+        </MetricCard>
+        <MetricCard
+          title="Last checked"
+          icon={<Clock className="size-[18px]" strokeWidth={1.75} />}
+          value={formatRelativeTime(site.lastCheckedAt)}
+          qualifier={formatExactTimestamp(site.lastCheckedAt)}
+        />
+        <MetricCard
+          title="Uptime windows"
+          icon={<CalendarDays className="size-[18px]" strokeWidth={1.75} />}
+        >
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {UPTIME_PERIODS.map((p) => (
-              <div key={p} className="flex items-center justify-between">
+              <li key={p} className="flex items-center justify-between gap-2">
                 <span className="text-[var(--text-muted)]">{p}</span>
-                <span className="font-medium text-[var(--text-primary)]">
+                <span className="font-semibold tabular-nums text-[var(--text-primary)]">
                   {formatUptime(site.uptime[p].uptimePercent)}
                 </span>
-              </div>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </MetricCard>
       </section>
 
       {/* Response-time Chart */}
@@ -447,13 +444,13 @@ export function MonitorDetailClient({ id }: { id: string }) {
       />
 
       {/* AI Diagnostic Panel */}
-      <section className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border)] pb-3">
+      <section className="pulse-card space-y-4 p-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              What is happening? (AI explanation)
+            <h2 className="text-lg font-medium leading-6 text-[var(--text-primary)]">
+              What is happening?
             </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               A plain-language summary, the most likely cause, and what to do next.
             </p>
           </div>
@@ -462,10 +459,10 @@ export function MonitorDetailClient({ id }: { id: string }) {
               type="button"
               disabled={explainLoading}
               onClick={() => void handleGenerateExplanation(explanation !== null)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--bg-subtle)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${explainLoading ? "animate-spin" : ""}`} />
-              {explanation ? "Refresh Explanation" : "Generate Explanation"}
+              {explanation ? "Refresh explanation" : "Generate explanation"}
             </button>
           </div>
         </div>
@@ -488,28 +485,29 @@ export function MonitorDetailClient({ id }: { id: string }) {
           <ExplanationView explanation={explanation} />
         ) : (
           <p className="text-sm text-[var(--text-secondary)] py-2">
-            Click <span className="font-medium text-[var(--text-primary)]">Generate Explanation</span>{" "}
+            Click <span className="font-medium text-[var(--text-primary)]">Generate explanation</span>{" "}
             to analyze the latest check metrics, error codes, and recent incident history.
           </p>
         )}
       </section>
 
-      {/* Monitoring History */}
-      <section className="space-y-3">
+      {/* Monitoring history */}
+      <section className="pulse-card space-y-4 p-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-            Monitoring History
+          <h2 className="text-lg font-medium leading-6 text-[var(--text-primary)]">
+            Monitoring history
           </h2>
-          <div className="flex items-center gap-1.5">
+          <div role="group" aria-label="Filter checks by status" className="inline-flex self-start rounded-lg bg-[var(--bg-subtle)] p-1">
             {(["ALL", "UP", "SLOW", "DOWN"] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setCheckStatusFilter(st)}
-                className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                aria-pressed={checkStatusFilter === st}
+                className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
                   checkStatusFilter === st
-                    ? "border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                    : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    ? "nav-item-active"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {st}
@@ -518,11 +516,11 @@ export function MonitorDetailClient({ id }: { id: string }) {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-surface)]">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+        <div>
+          <div className="custom-scrollbar-x">
+            <table className="pulse-table text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                <tr>
                   <th className="py-2.5 pl-4 pr-3">Timestamp</th>
                   <th className="py-2.5 px-3">Status</th>
                   <th className="py-2.5 px-3">Response</th>
@@ -531,7 +529,7 @@ export function MonitorDetailClient({ id }: { id: string }) {
                   <th className="py-2.5 pl-3 pr-4">Error Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border)]">
+              <tbody>
                 {checksLoading && allChecks.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">
@@ -546,7 +544,7 @@ export function MonitorDetailClient({ id }: { id: string }) {
                   </tr>
                 ) : (
                   allChecks.map((chk) => (
-                    <tr key={chk.id} className="hover:bg-[var(--bg-canvas)]">
+                    <tr key={chk.id} className="hover:bg-[var(--bg-subtle)]">
                       <td
                         className="py-2.5 pl-4 pr-3 font-mono text-xs text-[var(--text-secondary)] whitespace-nowrap"
                         title={formatExactTimestamp(chk.checkedAt)}
@@ -599,15 +597,15 @@ export function MonitorDetailClient({ id }: { id: string }) {
         </div>
       </section>
 
-      {/* Incident History */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-[var(--text-primary)]">Incident History</h2>
+      {/* Incident history */}
+      <section className="pulse-card space-y-4 p-4">
+        <h2 className="text-lg font-medium leading-6 text-[var(--text-primary)]">Incident history</h2>
 
-        <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-surface)]">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+        <div>
+          <div className="custom-scrollbar-x">
+            <table className="pulse-table text-left text-sm">
               <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                <tr>
                   <th className="py-2.5 pl-4 pr-3">Status</th>
                   <th className="py-2.5 px-3">Started</th>
                   <th className="py-2.5 px-3">Recovered</th>
@@ -616,7 +614,7 @@ export function MonitorDetailClient({ id }: { id: string }) {
                   <th className="py-2.5 pl-3 pr-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border)]">
+              <tbody>
                 {incidentsLoading && incidents.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">
@@ -631,7 +629,7 @@ export function MonitorDetailClient({ id }: { id: string }) {
                   </tr>
                 ) : (
                   incidents.map((inc) => (
-                    <tr key={inc.id} className="hover:bg-[var(--bg-canvas)]">
+                    <tr key={inc.id} className="hover:bg-[var(--bg-subtle)]">
                       <td className="py-2.5 pl-4 pr-3 whitespace-nowrap">
                         <StatusBadge status={inc.status} />
                       </td>
@@ -686,6 +684,69 @@ export function MonitorDetailClient({ id }: { id: string }) {
         incidentId={drawerIncidentId}
         onClose={() => setDrawerOpen(false)}
       />
+    </div>
+  );
+}
+
+function MetricCard({
+  title,
+  icon,
+  value,
+  qualifier,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  value?: ReactNode;
+  qualifier?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <article className="pulse-card flex min-h-36 flex-col gap-4 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="truncate text-base leading-6 text-[var(--text-primary)]">{title}</h2>
+        <span className="icon-tile size-8" aria-hidden="true">
+          {icon}
+        </span>
+      </div>
+      {value !== undefined && (
+        <div className="min-w-0 space-y-1.5">
+          <div className="truncate text-2xl leading-none font-bold tabular-nums text-[var(--text-primary)]">
+            {value}
+          </div>
+          {qualifier && (
+            <div className="truncate text-xs text-[var(--text-muted)]" title={typeof qualifier === "string" ? qualifier : undefined}>
+              {qualifier}
+            </div>
+          )}
+        </div>
+      )}
+      {children && <div className="mt-auto">{children}</div>}
+    </article>
+  );
+}
+
+/** Template-style progress bar for an uptime percentage. */
+function UptimeMeter({ percent }: { percent: number | null }) {
+  const value = percent ?? 0;
+  const color =
+    percent === null
+      ? "var(--border-strong)"
+      : value >= 99
+        ? "var(--status-up)"
+        : value >= 95
+          ? "var(--status-slow)"
+          : "var(--status-down)";
+  return (
+    <div
+      className="h-2 overflow-hidden rounded-sm bg-[var(--bg-subtle)]"
+      role="meter"
+      aria-label="Uptime, last 24 hours"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent ?? undefined}
+    >
+      <div className="progress-grow h-full rounded-sm" style={{ width: `${value}%`, backgroundColor: color }} />
     </div>
   );
 }

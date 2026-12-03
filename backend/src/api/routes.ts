@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { generateExplanation, getLatestWebsiteExplanation } from "@/server/ai/explain";
 import { getChartData, listChecks } from "@/server/db/repositories/checks";
 import { listEvents } from "@/server/db/repositories/events";
@@ -30,7 +31,63 @@ import {
   UptimePeriodSchema,
   validateJson,
 } from "@/server/validation";
-import { compileRoute, type RouteDefinition } from "./router";
+import { compileRoute, type RouteDefinition, type RouteRequest } from "./router";
+import { DEFAULT_LEASE_TTL_SECONDS, runMonitorCycle } from "@/worker/runner";
+
+let cronCycleInProgress = false;
+
+function timingSafeEquals(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function extractCronToken(req: RouteRequest): string {
+  const headerToken = req.headers["x-cron-secret"];
+  if (typeof headerToken === "string" && headerToken.trim()) {
+    return headerToken.trim();
+  }
+  const auth = req.headers.authorization;
+  if (typeof auth === "string" && auth.toLowerCase().startsWith("bearer ")) {
+    return auth.slice(7).trim();
+  }
+  return "";
+}
+
+async function handleCronRun(req: RouteRequest) {
+  const configuredSecret = process.env.CRON_SECRET?.trim();
+  if (!configuredSecret) {
+    return apiError(503, "CRON_NOT_CONFIGURED", "CRON_SECRET is not configured on the backend.");
+  }
+
+  const provided = extractCronToken(req);
+  if (!provided || !timingSafeEquals(provided, configuredSecret)) {
+    return apiError(401, "UNAUTHORIZED", "Invalid or missing cron secret.");
+  }
+
+  if (cronCycleInProgress) {
+    return jsonResponse(200, { ok: true, skipped: true, reason: "Cycle already in progress" });
+  }
+
+  cronCycleInProgress = true;
+  const started = Date.now();
+  try {
+    const result = await runMonitorCycle({
+      holderId: "cron-scheduler",
+      leaseTtlSeconds: DEFAULT_LEASE_TTL_SECONDS,
+    });
+    return jsonResponse(200, {
+      ok: true,
+      hasLease: result.hasLease,
+      checked: result.checked,
+      pruned: result.pruned,
+      durationMs: Date.now() - started,
+    });
+  } finally {
+    cronCycleInProgress = false;
+  }
+}
 
 export const API_ROUTES: RouteDefinition[] = [
   // Health & diagnostics
@@ -38,6 +95,10 @@ export const API_ROUTES: RouteDefinition[] = [
     const status = await getSystemStatus();
     return jsonResponse(status.database === "ok" ? 200 : 503, status);
   }),
+
+  // Secret-protected endpoint for external cron triggers (e.g. cron-job.org / GitHub Actions)
+  compileRoute("POST", "/api/cron/run", handleCronRun),
+  compileRoute("GET", "/api/cron/run", handleCronRun),
 
   // Websites list & summary
   compileRoute("GET", "/api/websites", async (req) => {

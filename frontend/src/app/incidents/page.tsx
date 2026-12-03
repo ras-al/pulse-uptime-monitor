@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { RefreshCw } from "lucide-react";
+import { PageHeader, SECONDARY_BUTTON } from "@/components/PageHeader";
 import { ExplanationDrawer } from "@/components/ExplanationDrawer";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ApiClientError, apiFetch, swrFetcher } from "@/lib/api-client";
@@ -83,40 +84,28 @@ export default function IncidentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-            Incidents
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Tracked outage windows from first failed check through confirmed recovery.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {data && (
-            <span className="font-mono text-xs text-[var(--text-secondary)] mr-2">
-              {data.ongoingCount} ongoing
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => void mutate()}
-            disabled={isValidating}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-3 py-1.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-60"
-          >
+      <PageHeader
+        title="Incidents"
+        meta={[
+          <span key="d" className="text-[var(--text-muted)]">From first failed check to confirmed recovery</span>,
+          data ? (
+            <><span className="font-medium text-[var(--status-down)]">{data.ongoingCount}</span> <span className="text-[var(--text-muted)]">ongoing</span></>
+          ) : null,
+        ]}
+        actions={
+          <button type="button" onClick={() => void mutate()} disabled={isValidating} className={SECONDARY_BUTTON}>
             <RefreshCw className={`h-3.5 w-3.5 ${isValidating ? "animate-spin" : ""}`} />
             Refresh
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="group"
           aria-label="Incident status filter"
-          className="inline-flex rounded-md border border-[var(--border)] bg-[var(--bg-surface)] p-0.5 self-start"
+          className="inline-flex self-start rounded-lg bg-[var(--bg-subtle)] p-1"
         >
           {(
             [
@@ -129,9 +118,10 @@ export default function IncidentsPage() {
               key={tab.value}
               type="button"
               onClick={() => setStatusFilter(tab.value)}
-              className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
+              aria-pressed={statusFilter === tab.value}
+              className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                 statusFilter === tab.value
-                  ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                  ? "nav-item-active"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -148,7 +138,7 @@ export default function IncidentsPage() {
             id="incident-website-filter"
             value={websiteId}
             onChange={(e) => setWebsiteId(e.target.value)}
-            className="rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
+            className="h-9 rounded-md border border-[var(--border)] bg-[var(--bg-surface)] px-2.5 text-sm text-[var(--text-primary)]"
           >
             <option value="">All websites</option>
             {websites.map((w) => (
@@ -170,11 +160,11 @@ export default function IncidentsPage() {
       )}
 
       {/* Table */}
-      <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--bg-surface)]">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+      <div className="pulse-card p-2 sm:p-3">
+        <div className="custom-scrollbar-x">
+          <table className="pulse-table text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <tr>
                 <th className="py-2.5 pl-4 pr-3">Status</th>
                 <th className="py-2.5 px-3">Website</th>
                 <th className="py-2.5 px-3">Started</th>
@@ -185,7 +175,7 @@ export default function IncidentsPage() {
                 <th className="py-2.5 pl-3 pr-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--border)]">
+            <tbody>
               {isLoading && incidents.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">
@@ -202,7 +192,7 @@ export default function IncidentsPage() {
                 </tr>
               ) : (
                 incidents.map((inc) => (
-                  <tr key={inc.id} className="hover:bg-[var(--bg-canvas)]">
+                  <tr key={inc.id} className="hover:bg-[var(--bg-subtle)]">
                     <td className="py-3 pl-4 pr-3 whitespace-nowrap">
                       <StatusBadge status={inc.status} />
                     </td>

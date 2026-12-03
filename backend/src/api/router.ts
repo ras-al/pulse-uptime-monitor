@@ -9,6 +9,7 @@ export interface RouteRequest {
   pathname: string;
   searchParams: URLSearchParams;
   params: Record<string, string>;
+  headers: IncomingMessage["headers"];
   readJson: () => Promise<unknown>;
 }
 
@@ -102,7 +103,7 @@ export function applyCorsHeaders(req: IncomingMessage, res: ServerResponse): voi
   }
 
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-cron-secret");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "no-store");
 }
@@ -142,6 +143,7 @@ export async function dispatchRequest(
         pathname,
         searchParams: parsedUrl.searchParams,
         params,
+        headers: req.headers,
         readJson: () => {
           if (!cachedBody) cachedBody = readJsonBody(req);
           return cachedBody;
